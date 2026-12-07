@@ -8,7 +8,8 @@
         Every adapter runs the same behaviour scenarios ({Producer,Consumer,Server,Cursor}/Base.php),
         so a suite passing means its adapters honour the whole contract. `unit` covers the
         service-free adapters (memory, cache, HTTP); `e2e` covers Redis and the pooled Redis
-        adapters against the docker-compose.yml Redis.
+        adapters against the docker-compose.yml Redis, and the NATS adapters against its
+        JetStream server.
     -->
     <testsuites>
         <testsuite name="unit">
@@ -27,5 +28,7 @@
     <php>
         <env name="REDIS_HOST" value="127.0.0.1"/>
         <env name="REDIS_PORT" value="16380"/>
+        <env name="NATS_HOST" value="127.0.0.1"/>
+        <env name="NATS_PORT" value="14222"/>
     </php>
 </phpunit>

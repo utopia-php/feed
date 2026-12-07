@@ -329,6 +329,8 @@ store that retains nothing is a misconfiguration, so the constructor throws
 | --- | --- |
 | `Store\Redis` | Producing a feed on a Redis stream |
 | `Store\Pool` | The same, over a [pooled](https://github.com/utopia-php/pools) connection — borrows per read, so a held poll never ties up a connection |
+| `Store\Nats` | Producing a feed on a [NATS JetStream](https://github.com/utopia-php/nats) stream (`FEED_<name>`, subject `feed.<name>`), replicated across `replicas` servers and capped at `maxSize` events and optionally `maxAge` seconds. Only appending creates the stream; reading a feed that has none is an empty feed. Names are limited to letters, digits, `_` and `-` |
+| `Store\NatsPool` | The same, over a pooled connection |
 | `Store\Cache` | A feed on a [Utopia cache](https://github.com/utopia-php/cache) — for a service that already carries a cache and does not want another backend. One key per feed, rewritten per append (last-writer-wins — run one producing process); expires `ttl` after the last append, 30 days by default |
 | `Store\Memory` | Tests and single-process development |
 | `Store\None` | No backend configured — throws on use, so a misconfigured service fails loudly instead of dropping events |
@@ -450,9 +452,9 @@ The suite is organized around behaviour, not classes: each component has one
 abstract scenario suite — `tests/Producer/Base.php`, `tests/Server/Base.php`,
 `tests/Consumer/Base.php`, `tests/Cursor/Base.php` — and every adapter extends
 it, so a passing adapter suite means that adapter honours the whole contract.
-The memory, cache and HTTP adapters run in the `unit` suite; the Redis and
-pooled Redis adapters run the same scenarios in the `e2e` suite
-(`tests/E2E`) against the Redis in `docker-compose.yml`. What remains in
+The memory, cache and HTTP adapters run in the `unit` suite; the Redis, NATS
+and pooled adapters run the same scenarios in the `e2e` suite
+(`tests/E2E`) against the Redis and NATS in `docker-compose.yml`. What remains in
 `tests/Unit` are the cases only a fake can provoke: a cursor store that is
 down, a body that is not a batch, a backend that was never configured.
 
@@ -465,7 +467,7 @@ composer install
 composer require --dev phpunit/phpunit:^12
 composer test          # unit: no services
 docker compose up -d --wait
-composer test:e2e      # e2e: Redis on 127.0.0.1:16380, needs ext-redis
+composer test:e2e      # e2e: Redis on 127.0.0.1:16380 (needs ext-redis), NATS on 127.0.0.1:14222
 docker compose down -v
 ```
 
@@ -479,7 +481,8 @@ light and works standalone with any PHP project.
 `ext-redis` is a suggestion, not a requirement: it is needed by
 `Store\Redis`, `Store\Pool`, `Cursor\Redis` and `Cursor\Pool`, and a service
 using the memory or cache adapters, or consuming a feed over HTTP, never loads
-those classes. Note that `utopia-php/cache` requires `ext-redis` and
+those classes. Likewise `utopia-php/nats` is needed only by `Store\Nats` and
+`Store\NatsPool`. Note that `utopia-php/cache` requires `ext-redis` and
 `ext-memcached` itself, so a machine without them still needs
 `--ignore-platform-req` to install — that constraint comes from the cache
 package rather than from this one.

@@ -41,10 +41,12 @@
         "utopia-php/psr7": "^0.2"
     },
     "suggest": {
-        "ext-redis": "Required by the Store\\Redis, Store\\Pool, Cursor\\Redis and Cursor\\Pool adapters. The other adapters, and consuming a feed over HTTP, work without it"
+        "ext-redis": "Required by the Store\\Redis, Store\\Pool, Cursor\\Redis and Cursor\\Pool adapters. The other adapters, and consuming a feed over HTTP, work without it",
+        "utopia-php/nats": "Required by the Store\\Nats and Store\\NatsPool adapters"
     },
     "require-dev": {
-        "swoole/ide-helper": "^6.0"
+        "swoole/ide-helper": "^6.0",
+        "utopia-php/nats": "^1.7"
     },
     "config": {
         "allow-plugins": {

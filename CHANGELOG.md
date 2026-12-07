@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Stores
+
+- `Store\Nats` and `Store\NatsPool` keep a feed in a NATS JetStream stream,
+  for services that already run NATS and want the feed replicated rather than
+  in a cache. Positions are `<ms>-<seq>`, the producer's clock and the stream
+  sequence; reads go by the sequence, so a position carried over from a Redis
+  stream reads from the oldest retained event. Requires `utopia-php/nats`.
+
 ## 0.1.1 — Chunk consumption and handler answers
 
 ### Consuming
